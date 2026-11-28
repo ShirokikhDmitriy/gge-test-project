@@ -1,0 +1,60 @@
+.virtual-table {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.virtual-table__viewport {
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.virtual-table__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  background-color: #141821;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.virtual-table__spacer {
+  position: relative;
+}
+
+.virtual-table__window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.virtual-table__row {
+  display: grid;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.virtual-table__row:hover {
+  background-color: rgba(65, 209, 255, 0.06);
+}
+
+.virtual-table__cell {
+  padding: 0 12px;
+  font-size: 0.85rem;
+  color: #d6dbe6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.virtual-table__cell--head {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a8b0c2;
+}
