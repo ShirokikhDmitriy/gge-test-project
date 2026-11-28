@@ -1,0 +1,21 @@
+name: gge-test-project-prod
+
+services:
+    app:
+        build:
+            context: ..
+            dockerfile: ci_cd/Dockerfile
+            target: prod
+        image: gge-test-project:prod
+        container_name: gge-test-project-prod
+        ports:
+            - '${PROD_PORT:-8080}:80'
+        environment:
+            NODE_ENV: 'production'
+        healthcheck:
+            test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+        restart: unless-stopped
