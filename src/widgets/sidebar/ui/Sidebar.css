@@ -59,6 +59,7 @@
     color: #a8b0c2;
     background: transparent;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
     transition:
         background-color 0.15s ease,
