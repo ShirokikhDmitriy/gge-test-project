@@ -3,38 +3,15 @@ import type { VirtualTableColumn, VirtualTableRow } from '@shared/ui';
 const MAX_COLUMNS = 20;
 const COLUMNS_SCAN_ROWS = 100;
 
-/** Проверяет, что выбранный файл является JSON */
-export const isJsonFile = (file: File): boolean =>
-  file.name.toLowerCase().endsWith('.json') || file.type === 'application/json';
+export const CHUNK_ROWS = 500;
+export const CHUNK_DELAY_MS = 1000;
 
-/** Читает файл как текст и отдаёт прогресс чтения (0–100) */
-export const readFileWithProgress = (
-  file: File,
-  onProgress: (percent: number) => void,
-): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        onProgress(
-          Math.min(99, Math.round((event.loaded / event.total) * 100)),
-        );
-      }
-    };
-
-    reader.onload = () => {
-      onProgress(100);
-      resolve(typeof reader.result === 'string' ? reader.result : '');
-    };
-
-    reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
-    reader.onabort = () => reject(new Error('Чтение файла прервано'));
-
-    reader.readAsText(file);
+export const delay = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
   });
 
-const toRow = (item: unknown): VirtualTableRow => {
+const toTableRow = (item: unknown): VirtualTableRow => {
   if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
     return item as VirtualTableRow;
   }
@@ -42,24 +19,22 @@ const toRow = (item: unknown): VirtualTableRow => {
   return { value: item };
 };
 
-/** Преобразует распарсенный JSON в строки таблицы */
-export const normalizeJson = (data: unknown): VirtualTableRow[] => {
+export const normalizeToRows = (data: unknown): VirtualTableRow[] => {
   if (Array.isArray(data)) {
     if (data.length === 0) {
       throw new Error('JSON-массив пуст');
     }
 
-    return data.map(toRow);
+    return data.map(toTableRow);
   }
 
   if (typeof data === 'object' && data !== null) {
-    return [toRow(data)];
+    return [toTableRow(data)];
   }
 
   throw new Error('Ожидается JSON-объект или массив объектов');
 };
 
-/** Строит колонки по ключам строк (ограничено, чтобы не раздувать таблицу) */
 export const buildColumns = (rows: VirtualTableRow[]): VirtualTableColumn[] => {
   const keys = new Set<string>();
 

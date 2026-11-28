@@ -1,22 +1,32 @@
 # GGE Test Project
 
-Тестовое приложение на [Vite](https://vitejs.dev/) с [React](https://react.dev/) и
-[TypeScript](https://www.typescriptlang.org/), собранное по архитектуре
-Feature-Sliced Design. Включает сайдбар с двумя разделами и импорт JSON-файлов
-в виртуализированную таблицу.
+Тестовое приложение на [Vite](https://vitejs.dev/) с [React](https://react.dev/),
+[TypeScript](https://www.typescriptlang.org/) и [Redux Toolkit](https://redux-toolkit.js.org/),
+собранное по архитектуре Feature-Sliced Design. Включает сайдбар с двумя
+разделами и загрузку JSON с `jsonplaceholder.typicode.com/photos` в
+виртуализированную таблицу.
 
 ## Возможности
 
 - **Сайдбар** с разделами «Главная» и «Импорт файла» (адаптивный: на узких экранах
   превращается в верхнюю панель).
-- **Импорт JSON**: кнопка открывает системный диалог выбора файла, проверяется
-  расширение `.json` и MIME-тип.
-- **Прогресс загрузки**: файл читается через `FileReader`, полоса прогресса
-  заполняется до 100%.
-- **Валидация и парсинг**: некорректный или пустой JSON показывает понятную
-  ошибку вместо падения приложения.
+- **Источник как пропс**: `JsonImporter` получает `source` (`id`, `title`, `url`),
+  поэтому один виджет работает с любым API; по умолчанию —
+  [`jsonplaceholder.typicode.com/photos`](https://jsonplaceholder.typicode.com/photos)
+  (5000 объектов: `albumId`, `id`, `title`, `url`, `thumbnailUrl`).
+- **Чанковая обработка**: данные обрабатываются чанками по 500 строк, между
+  чанками пауза 1 секунда, прогресс обновляется после каждого чанка.
+- **Отмена загрузки**: пока идёт запрос или обработка, доступна кнопка
+  «Отменить» — она прерывает HTTP-запрос и цикл обработки.
+- **Обработка ошибок**: сетевые ошибки и некорректный ответ показываются
+  понятным сообщением вместо падения приложения.
+- **Redux Toolkit + RTK Query**: универсальный эндпоинт `getJson(url)` запрашивает
+  и кэширует данные по URL-аргументу, а состояние обработки хранится в slice.
 - **Виртуализированная таблица**: одновременно видны только 10 строк, остальные
-  подставляются при прокрутке (реализовано без сторонних библиотек).
+  подставляются при прокрутке — виртуализация на
+  [TanStack Virtual](https://tanstack.com/virtual).
+- **Поиск по таблице**: поле ввода с debounce 300 мс, поиск стартует без кнопки,
+  найденные строки фильтруются, совпадения подсвечиваются.
 
 ## Требования
 
@@ -93,9 +103,10 @@ npm run check
 ```text
 src/
 ├── app/                          # Инициализация и layout приложения
-│   ├── App.tsx                   # Сайдбар + переключение страниц
+│   ├── App.tsx                   # Провайдер store, сайдбар, страницы
 │   ├── App.css                   # Layout: сайдбар + контент
 │   ├── index.ts                  # Публичный API слоя
+│   ├── store/                    # configureStore + типизированные хуки
 │   └── styles/index.css          # Глобальные стили
 ├── pages/                        # Страницы
 │   ├── home/                     # Главная: текст о тестовом проекте GGE
@@ -104,11 +115,11 @@ src/
 │   ├── sidebar/                  # Боковая навигация (2 пункта)
 │   └── json-importer/            # Кнопка импорта, прогресс, таблица
 ├── features/                     # Пользовательские действия
-│   └── json-import/              # model/useJsonImport + lib (валидация, чтение)
+│   └── json-import/              # api (RTK Query, URL из пропса) + slice + lib
 └── shared/                       # Переиспользуемый код без бизнес-логики
-    ├── ui/                       # Button, ProgressBar, VirtualTable
-    ├── lib/                      # Утилиты (cn)
-    └── config/                   # Константы приложения и NAV_ITEMS
+    ├── ui/                       # Button, HighlightedText, ProgressBar, VirtualTable
+    ├── lib/                      # cn, formatCellValue, filterRowsByQuery, debounce
+    └── config/                   # NAV_ITEMS и источник данных (ImportSource)
 ```
 
 ### Алиасы путей
@@ -121,15 +132,18 @@ src/
 | `@app`      | `src/app`      | `import { App } from '@app/App'`                        |
 | `@pages`    | `src/pages`    | `import { HomePage } from '@pages/home'`                |
 | `@widgets`  | `src/widgets`  | `import { Sidebar } from '@widgets/sidebar'`            |
-| `@features` | `src/features` | `import { useJsonImport } from '@features/json-import'` |
+| `@features` | `src/features` | `import { processPhotos } from '@features/json-import'` |
 | `@shared`   | `src/shared`   | `import { Button } from '@shared/ui'`                   |
 | `@`         | `src`          | `import { cn } from '@/shared/lib'`                     |
 
 ## С чего начать
 
 - Layout и переключение страниц — [`src/app/App.tsx`](src/app/App.tsx)
+- Redux store и типизированные хуки — [`src/app/store`](src/app/store)
 - Пункты навигации — [`src/shared/config/navigation.ts`](src/shared/config/navigation.ts)
-- Логика импорта JSON (валидация, чтение, парсинг) — [`src/features/json-import/model/useJsonImport.ts`](src/features/json-import/model/useJsonImport.ts)
+- Источник данных — [`src/shared/config/api.ts`](src/shared/config/api.ts)
+- API и кэш (RTK Query, URL как аргумент) — [`src/features/json-import/api/importApi.ts`](src/features/json-import/api/importApi.ts)
+- Состояние и пошаговая обработка (slice + thunk) — [`src/features/json-import/model/jsonImportSlice.ts`](src/features/json-import/model/jsonImportSlice.ts)
 - Виртуализированная таблица — [`src/shared/ui/VirtualTable/VirtualTable.tsx`](src/shared/ui/VirtualTable/VirtualTable.tsx)
 - Глобальные стили и тема — [`src/app/styles/index.css`](src/app/styles/index.css)
 - Разметка главной страницы — [`src/pages/home/ui/HomePage.tsx`](src/pages/home/ui/HomePage.tsx)

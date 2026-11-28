@@ -1,26 +1,23 @@
 import { useState } from 'react';
+import { Provider } from 'react-redux';
+import { store } from '@app/store';
 import { HomePage } from '@pages/home';
 import { JsonImportPage } from '@pages/json-import';
 import type { PageId } from '@shared/config';
 import { Sidebar } from '@widgets/sidebar';
 import './App.css';
 
-/**
- * Корневой компонент приложения: layout с сайдбаром и переключение страниц.
- * Здесь же подключаются провайдеры (router, store, theme).
- */
 export const App = () => {
-  const [page, setPage] = useState<PageId>('home');
+    const [page, setPage] = useState<PageId>('home');
 
-  return (
-    <div className="app">
-      <Sidebar activePage={page} onNavigate={setPage} />
-
-      <main className="app__content">
-        {page === 'home' ? <HomePage /> : <JsonImportPage />}
-      </main>
-    </div>
-  );
+    return (
+        <Provider store={store}>
+            <div className="app">
+                <Sidebar activePage={page} onNavigate={setPage} />
+                <main className="app__content">{page === 'home' ? <HomePage /> : <JsonImportPage />}</main>
+            </div>
+        </Provider>
+    );
 };
 
 export default App;

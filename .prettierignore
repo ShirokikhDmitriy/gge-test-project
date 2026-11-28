@@ -14,3 +14,6 @@ pnpm-lock.yaml
 # Logs
 logs
 *.log
+
+# Сгенерированные тестовые данные
+people.json
