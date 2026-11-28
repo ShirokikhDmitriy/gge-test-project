@@ -1,0 +1,25 @@
+name: gge-test-project
+
+services:
+    app:
+        build:
+            context: ..
+            dockerfile: ci_cd/Dockerfile
+            target: dev
+        image: gge-test-project:dev
+        container_name: gge-test-project-dev
+        ports:
+            - '5173:5173'
+        volumes:
+            - ..:/app
+            - /app/node_modules
+        environment:
+            VITE_USE_POLLING: 'true'
+        command: ['npm', 'run', 'dev', '--', '--host', '0.0.0.0']
+        healthcheck:
+            test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:5173/']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 30s
+        restart: unless-stopped

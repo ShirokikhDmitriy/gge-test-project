@@ -6,11 +6,11 @@ import '@app/styles/index.css';
 const container = document.getElementById('root');
 
 if (!container) {
-  throw new Error('Корневой элемент #root не найден');
+    throw new Error('Корневой элемент #root не найден');
 }
 
 createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+    <StrictMode>
+        <App />
+    </StrictMode>,
 );

@@ -1,41 +1,41 @@
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 24px;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    background-color 0.15s ease;
-  border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease;
+    border: 1px solid transparent;
 }
 
 .button:active {
-  transform: translateY(1px);
+    transform: translateY(1px);
 }
 
 .button--primary {
-  color: #0b0d12;
-  background: linear-gradient(120deg, #41d1ff 0%, #bd34fe 100%);
-  border: none;
-  box-shadow: 0 8px 24px rgba(189, 52, 254, 0.25);
+    color: #0b0d12;
+    background: linear-gradient(120deg, #41d1ff 0%, #bd34fe 100%);
+    border: none;
+    box-shadow: 0 8px 24px rgba(189, 52, 254, 0.25);
 }
 
 .button--primary:hover {
-  box-shadow: 0 10px 32px rgba(65, 209, 255, 0.35);
+    box-shadow: 0 10px 32px rgba(65, 209, 255, 0.35);
 }
 
 .button--ghost {
-  color: #e6e9f0;
-  background-color: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.15);
+    color: #e6e9f0;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.15);
 }
 
 .button--ghost:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.08);
 }

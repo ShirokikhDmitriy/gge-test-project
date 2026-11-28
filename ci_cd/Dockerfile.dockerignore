@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.gitignore
+*.log
+people.json
+.vscode
+.idea
+README.md

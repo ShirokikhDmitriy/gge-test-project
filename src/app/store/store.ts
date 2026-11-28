@@ -2,11 +2,11 @@ import { configureStore } from '@reduxjs/toolkit';
 import { importApi, jsonImportReducer } from '@features/json-import';
 
 export const store = configureStore({
-  reducer: {
-    jsonImport: jsonImportReducer,
-    [importApi.reducerPath]: importApi.reducer,
-  },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(importApi.middleware),
+    reducer: {
+        jsonImport: jsonImportReducer,
+        [importApi.reducerPath]: importApi.reducer,
+    },
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(importApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

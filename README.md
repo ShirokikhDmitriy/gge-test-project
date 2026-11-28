@@ -44,18 +44,54 @@ npm -v
 
 1. Установите зависимости:
 
-   ```bash
-   npm install
-   ```
+    ```bash
+    npm install
+    ```
 
 2. Запустите dev-сервер с горячей перезагрузкой:
 
-   ```bash
-   npm run dev
-   ```
+    ```bash
+    npm run dev
+    ```
 
-3. Откройте в браузере адрес, который выведет Vite (по умолчанию <http://localhost:5173>).
-   Страница также откроется автоматически.
+3. Откройте в браузере <http://localhost:5173>.
+
+## Запуск в Docker
+
+Нужен Docker Desktop (или Docker Engine с Compose v2).
+
+```bash
+docker compose -f ci_cd/docker-compose.yml up --build
+```
+
+Приложение будет доступно на <http://localhost:5173>. Проверить статус контейнера
+(включая healthcheck):
+
+```bash
+docker compose -f ci_cd/docker-compose.yml ps
+```
+
+Остановить:
+
+```bash
+docker compose -f ci_cd/docker-compose.yml down
+```
+
+Как устроено:
+
+- [`ci_cd/Dockerfile`](ci_cd/Dockerfile) — multi-stage. Этап `checks` устанавливает
+  зависимости (`npm ci`) и выполняет `npm run check` (TypeScript + ESLint + Prettier).
+  Любое нарушение **останавливает сборку**, dev-образ не создаётся. Этап `dev`
+  запускает Vite.
+- [`ci_cd/docker-compose.yml`](ci_cd/docker-compose.yml) — контекст сборки — корень
+  проекта (`context: ..`), проброс порта `5173`, bind-mount исходников для HMR,
+  анонимный volume для `node_modules`, polling для отслеживания файлов на
+  Windows/macOS и healthcheck через `wget` каждые 10 секунд.
+- [`ci_cd/Dockerfile.dockerignore`](ci_cd/Dockerfile.dockerignore) — исключает
+  `node_modules`, `dist`, `.git`, `people.json` и прочее из контекста сборки.
+
+Если сборка остановилась на этапе проверок — исправьте нарушения
+(`npm run format`, `npm run lint:fix`) и повторите `docker compose up --build`.
 
 ## Доступные команды
 
